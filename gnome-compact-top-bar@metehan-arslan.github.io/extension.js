@@ -76,17 +76,18 @@ export default class CompactTopBar extends Extension {
     }
 
     _updateStyles() {
-        const fadeTextOnFullscreen = this._settings.get_boolean('fade-text-on-fullscreen');
-        if (fadeTextOnFullscreen) {
+        const fadePref = this._settings.get_boolean('fade-text-on-fullscreen');
+        const isFullscreen = !!Main.layoutManager.primaryMonitor?.inFullscreen;
+        if (fadePref && isFullscreen)
             Main.panel.add_style_class_name('transparent-top-bar--fade-text');
-        } else {
+        else
             Main.panel.remove_style_class_name('transparent-top-bar--fade-text');
-        }
     }
 
     _updateTransparent() {
         if (Main.panel.has_style_pseudo_class('overview') || !Main.sessionMode.hasWindows) {
             this._setTransparent(true);
+            this._updateStyles();
             return;
         }
 
@@ -124,6 +125,7 @@ export default class CompactTopBar extends Extension {
         });
 
         this._setTransparent(!isNearEnough);
+        this._updateStyles();
     }
 
     _setTransparent(transparent) {
